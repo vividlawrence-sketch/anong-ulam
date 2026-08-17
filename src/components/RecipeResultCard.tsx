@@ -6,9 +6,11 @@ import { formatPeso, getBudgetLabel, getBudgetLevel, getTotalCost, scaleIngredie
 import { buildRecipeText } from '../lib/shareText';
 import { useFavorites } from '../hooks/useFavorites';
 import { getIngredientVisual } from '../lib/ingredientVisuals';
-import { IconCart, IconCheck, IconChefHat, IconClock, IconCopy, IconDice, IconHeart, IconShare } from './icons';
+import { IconCart, IconCheck, IconChefHat, IconClock, IconCopy, IconDice, IconHeart, IconMinus, IconPlus, IconShare } from './icons';
 
 const SERVING_OPTIONS = [2, 4, 6];
+const MIN_SERVINGS = 1;
+const MAX_SERVINGS = 50;
 
 export function RecipeResultCard({
   recipe,
@@ -19,7 +21,22 @@ export function RecipeResultCard({
 }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const [servings, setServings] = useState(recipe.servings);
+  const [customMode, setCustomMode] = useState(false);
+  const [customInput, setCustomInput] = useState(String(recipe.servings));
   const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle');
+
+  const clampServings = (n: number) => Math.min(MAX_SERVINGS, Math.max(MIN_SERVINGS, n));
+
+  const applyCustomServings = (n: number) => {
+    const clamped = clampServings(n);
+    setServings(clamped);
+    setCustomInput(String(clamped));
+  };
+
+  const startCustomMode = () => {
+    setCustomMode(true);
+    setCustomInput(String(servings));
+  };
 
   const scaledIngredients = useMemo(
     () => scaleIngredients(recipe.ingredients, recipe.servings, servings),
@@ -109,9 +126,12 @@ export function RecipeResultCard({
             {SERVING_OPTIONS.map((n) => (
               <button
                 key={n}
-                onClick={() => setServings(n)}
+                onClick={() => {
+                  setCustomMode(false);
+                  setServings(n);
+                }}
                 className={`flex-1 rounded-xl border-2 py-2 text-sm font-semibold transition-colors ${
-                  servings === n
+                  !customMode && servings === n
                     ? 'border-mango bg-mango/10 text-mango-dark'
                     : 'border-cream-dark text-ink-soft hover:border-mango/40'
                 }`}
@@ -119,7 +139,55 @@ export function RecipeResultCard({
                 {n} pax
               </button>
             ))}
+            <button
+              onClick={startCustomMode}
+              className={`flex-1 rounded-xl border-2 py-2 text-sm font-semibold transition-colors ${
+                customMode
+                  ? 'border-mango bg-mango/10 text-mango-dark'
+                  : 'border-cream-dark text-ink-soft hover:border-mango/40'
+              }`}
+            >
+              Custom
+            </button>
           </div>
+
+          {customMode && (
+            <div className="mt-2.5 flex items-center justify-center gap-3 rounded-xl border-2 border-mango/40 bg-mango/5 py-2.5">
+              <button
+                onClick={() => applyCustomServings(servings - 1)}
+                aria-label="Decrease servings"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-mango-dark shadow-sm transition-transform active:scale-90 disabled:opacity-30"
+                disabled={servings <= MIN_SERVINGS}
+              >
+                <IconMinus size={16} strokeWidth={2.2} />
+              </button>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={MIN_SERVINGS}
+                max={MAX_SERVINGS}
+                value={customInput}
+                onChange={(e) => setCustomInput(e.target.value)}
+                onBlur={() => {
+                  const parsed = parseInt(customInput, 10);
+                  applyCustomServings(Number.isNaN(parsed) ? servings : parsed);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.currentTarget.blur();
+                }}
+                className="w-14 [appearance:textfield] rounded-lg border border-mango/40 bg-white py-1.5 text-center font-display text-lg font-700 text-mango-dark focus:border-mango focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <span className="text-sm font-semibold text-ink-soft">pax</span>
+              <button
+                onClick={() => applyCustomServings(servings + 1)}
+                aria-label="Increase servings"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-mango-dark shadow-sm transition-transform active:scale-90 disabled:opacity-30"
+                disabled={servings >= MAX_SERVINGS}
+              >
+                <IconPlus size={16} strokeWidth={2.2} />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Ingredients */}

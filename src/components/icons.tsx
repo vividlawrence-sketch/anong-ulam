@@ -205,6 +205,16 @@ export const IconX = makeIcon(
   'IconX',
 );
 
+export const IconPlus = makeIcon(
+  <>
+    <line x1="12" y1="4.5" x2="12" y2="19.5" />
+    <line x1="4.5" y1="12" x2="19.5" y2="12" />
+  </>,
+  'IconPlus',
+);
+
+export const IconMinus = makeIcon(<line x1="4.5" y1="12" x2="19.5" y2="12" />, 'IconMinus');
+
 export const IconArrowLeft = makeIcon(
   <>
     <line x1="19" y1="12" x2="5" y2="12" />
