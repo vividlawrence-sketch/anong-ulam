@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom';
+import { BowlLogo, IconBookOpen, IconFridge, IconHeart, IconHome, IconInfo } from './icons';
 
 const navItems = [
-  { to: '/', label: 'Home', icon: '🎲' },
-  { to: '/recipes', label: 'Recipes', icon: '📖' },
-  { to: '/ref', label: 'Sa Ref?', icon: '🧊' },
-  { to: '/favorites', label: 'Favorites', icon: '❤️' },
-  { to: '/about', label: 'About', icon: 'ℹ️' },
+  { to: '/', label: 'Home', Icon: IconHome },
+  { to: '/recipes', label: 'Recipes', Icon: IconBookOpen },
+  { to: '/ref', label: 'Sa Ref?', Icon: IconFridge },
+  { to: '/favorites', label: 'Favorites', Icon: IconHeart },
+  { to: '/about', label: 'About', Icon: IconInfo },
 ];
 
 export function Header() {
@@ -15,7 +16,7 @@ export function Header() {
       <header className="sticky top-0 z-30 border-b border-mango/20 bg-cream/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <NavLink to="/" className="flex items-center gap-2">
-            <span className="text-2xl">🍚</span>
+            <BowlLogo size={26} className="text-mango-dark" />
             <span className="font-display text-lg font-700 text-ink">Anong Ulam?</span>
           </NavLink>
           <nav className="hidden gap-1 sm:flex">
@@ -25,12 +26,13 @@ export function Header() {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
                     isActive ? 'bg-mango text-white' : 'text-ink-soft hover:bg-mango/10'
                   }`
                 }
               >
-                {item.icon} {item.label}
+                <item.Icon size={16} strokeWidth={2} />
+                {item.label}
               </NavLink>
             ))}
           </nav>
@@ -51,7 +53,7 @@ export function Header() {
                 }`
               }
             >
-              <span className="text-lg leading-none">{item.icon}</span>
+              <item.Icon size={20} strokeWidth={1.9} />
               {item.label}
             </NavLink>
           ))}

@@ -3,6 +3,7 @@ import type { BudgetFilter, Recipe } from '../types/recipe';
 import { recipes } from '../data/recipes';
 import { budgetFilterLabels, getTotalCost, matchesBudgetFilter } from '../lib/cost';
 import { RecipeResultCard } from '../components/RecipeResultCard';
+import { BowlLogo, IconDice } from '../components/icons';
 
 const BUDGET_OPTIONS: BudgetFilter[] = ['any', 'under100', '100-200', '200-300', '300-500'];
 
@@ -32,7 +33,7 @@ export function Home() {
     <div className="flex flex-col items-center gap-6">
       {!recipe && (
         <div className="mt-4 flex w-full flex-col items-center gap-2 text-center">
-          <span className="text-5xl">🍚🤔</span>
+          <BowlLogo size={56} className="text-mango-dark" />
           <h1 className="font-display text-3xl font-800 text-ink sm:text-4xl">
             Hindi mo alam lulutuin?
           </h1>
@@ -66,11 +67,11 @@ export function Home() {
       {/* Generator button */}
       <button
         onClick={handleRoll}
-        className={`w-full max-w-xs rounded-2xl bg-gradient-to-br from-tomato to-tomato-dark px-8 py-5 font-display text-xl font-800 text-white shadow-lg shadow-tomato/30 transition-transform active:scale-95 ${
+        className={`flex w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-tomato to-tomato-dark px-8 py-5 font-display text-xl font-800 text-white shadow-lg shadow-tomato/30 transition-transform active:scale-95 ${
           rolling ? 'animate-wiggle' : ''
         }`}
       >
-        🎲 ANO'NG ULAM?
+        <IconDice size={22} strokeWidth={2} /> ANO'NG ULAM?
       </button>
 
       {recipe && (

@@ -1,8 +1,10 @@
+import { BowlLogo } from '../components/icons';
+
 export function About() {
   return (
     <div className="pb-6">
       <div className="text-center">
-        <span className="text-5xl">🍚</span>
+        <BowlLogo size={48} className="mx-auto text-mango-dark" />
         <h1 className="font-display mt-2 text-2xl font-800 text-ink">About Anong Ulam?</h1>
       </div>
 

@@ -5,6 +5,8 @@ import { IngredientsTable } from './IngredientsTable';
 import { formatPeso, getBudgetLabel, getBudgetLevel, getTotalCost, scaleIngredients } from '../lib/cost';
 import { buildRecipeText } from '../lib/shareText';
 import { useFavorites } from '../hooks/useFavorites';
+import { getIngredientVisual } from '../lib/ingredientVisuals';
+import { IconCart, IconCheck, IconChefHat, IconClock, IconCopy, IconDice, IconHeart, IconShare } from './icons';
 
 const SERVING_OPTIONS = [2, 4, 6];
 
@@ -27,6 +29,7 @@ export function RecipeResultCard({
   const costPerServing = totalCost / servings;
   const budgetLevel = getBudgetLevel(getTotalCost(recipe.ingredients));
   const fav = isFavorite(recipe.id);
+  const { Icon: IngredientIcon } = getIngredientVisual(recipe.mainIngredient);
 
   const handleCopy = async () => {
     const text = buildRecipeText(recipe, scaledIngredients, servings);
@@ -58,17 +61,19 @@ export function RecipeResultCard({
       <div className="bg-gradient-to-br from-mango to-mango-dark px-5 py-6 text-white sm:px-7">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-4xl">{recipe.emoji}</div>
-            <h2 className="font-display mt-1 text-2xl font-700 leading-tight sm:text-3xl">{recipe.name}</h2>
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 text-white">
+              <IngredientIcon size={26} strokeWidth={1.6} />
+            </div>
+            <h2 className="font-display mt-2 text-2xl font-700 leading-tight sm:text-3xl">{recipe.name}</h2>
           </div>
           <button
             onClick={() => toggleFavorite(recipe.id)}
             aria-label={fav ? 'Remove from favorites' : 'Add to favorites'}
-            className={`shrink-0 rounded-full p-2.5 text-xl transition-transform active:scale-90 ${
+            className={`shrink-0 rounded-full p-2.5 transition-transform active:scale-90 ${
               fav ? 'bg-white text-tomato' : 'bg-white/20 text-white hover:bg-white/30'
             }`}
           >
-            {fav ? '❤️' : '🤍'}
+            <IconHeart size={20} filled={fav} />
           </button>
         </div>
         <p className="mt-2 text-sm text-white/90">{recipe.description}</p>
@@ -90,7 +95,9 @@ export function RecipeResultCard({
           <div className="mt-3 flex flex-wrap gap-2">
             <Badge tone="mango">{budgetLevel} {getBudgetLabel(budgetLevel)}</Badge>
             <Badge tone={difficultyTone(recipe.difficulty)}>{recipe.difficulty}</Badge>
-            <Badge tone="ink">⏱️ {recipe.cookingTime} mins</Badge>
+            <Badge tone="ink">
+              <IconClock size={12} strokeWidth={2} /> {recipe.cookingTime} mins
+            </Badge>
             <Badge tone="cream">{recipe.category}</Badge>
           </div>
         </div>
@@ -117,7 +124,9 @@ export function RecipeResultCard({
 
         {/* Ingredients */}
         <div className="mt-6">
-          <h3 className="font-display mb-2 text-lg font-700 text-ink">🛒 Ingredients</h3>
+          <h3 className="font-display mb-2 flex items-center gap-1.5 text-lg font-700 text-ink">
+            <IconCart size={18} strokeWidth={1.8} className="text-mango-dark" /> Ingredients
+          </h3>
           <IngredientsTable ingredients={scaledIngredients} />
           <p className="mt-2 text-xs text-ink-soft/80">
             Estimated Philippine market price only. Actual prices may vary depending on location, store, brand, and
@@ -127,7 +136,9 @@ export function RecipeResultCard({
 
         {/* Instructions */}
         <div className="mt-6">
-          <h3 className="font-display mb-2 text-lg font-700 text-ink">👩‍🍳 How to Cook</h3>
+          <h3 className="font-display mb-2 flex items-center gap-1.5 text-lg font-700 text-ink">
+            <IconChefHat size={18} strokeWidth={1.8} className="text-mango-dark" /> How to Cook
+          </h3>
           <ol className="space-y-2.5">
             {recipe.instructions.map((step, i) => (
               <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink">
@@ -145,30 +156,38 @@ export function RecipeResultCard({
           {onTryAnother && (
             <button
               onClick={onTryAnother}
-              className="col-span-2 rounded-xl bg-mango px-4 py-3 text-sm font-bold text-white shadow-sm shadow-mango/40 transition-transform active:scale-95 sm:col-span-1"
+              className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl bg-mango px-4 py-3 text-sm font-bold text-white shadow-sm shadow-mango/40 transition-transform active:scale-95 sm:col-span-1"
             >
-              🎲 Try Another
+              <IconDice size={16} strokeWidth={2} /> Try Another
             </button>
           )}
           <button
             onClick={() => toggleFavorite(recipe.id)}
-            className={`rounded-xl px-4 py-3 text-sm font-bold transition-transform active:scale-95 ${
+            className={`flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold transition-transform active:scale-95 ${
               fav ? 'bg-tomato/10 text-tomato-dark' : 'bg-cream-dark text-ink'
             }`}
           >
-            {fav ? '❤️ Saved' : '🤍 Favorite'}
+            <IconHeart size={16} filled={fav} /> {fav ? 'Saved' : 'Favorite'}
           </button>
           <button
             onClick={handleCopy}
-            className="rounded-xl bg-cream-dark px-4 py-3 text-sm font-bold text-ink transition-transform active:scale-95"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-cream-dark px-4 py-3 text-sm font-bold text-ink transition-transform active:scale-95"
           >
-            {copyState === 'copied' ? '✅ Copied!' : '📋 Copy'}
+            {copyState === 'copied' ? (
+              <>
+                <IconCheck size={16} strokeWidth={2} /> Copied!
+              </>
+            ) : (
+              <>
+                <IconCopy size={16} strokeWidth={1.9} /> Copy
+              </>
+            )}
           </button>
           <button
             onClick={handleShare}
-            className="rounded-xl bg-cream-dark px-4 py-3 text-sm font-bold text-ink transition-transform active:scale-95"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-cream-dark px-4 py-3 text-sm font-bold text-ink transition-transform active:scale-95"
           >
-            📤 Share
+            <IconShare size={16} strokeWidth={1.9} /> Share
           </button>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { recipes } from '../data/recipes';
 import { budgetFilterLabels, getTotalCost, matchesBudgetFilter } from '../lib/cost';
 import { cookingTimeLabels, matchesCookingTime } from '../lib/filters';
 import { RecipeCard } from '../components/RecipeCard';
+import { IconBookOpen, IconSearchOff, IconX } from '../components/icons';
 
 const BUDGET_OPTIONS: BudgetFilter[] = ['any', 'under100', '100-200', '200-300', '300plus'];
 const DIFFICULTY_OPTIONS: (Difficulty | 'any')[] = ['any', 'Easy', 'Medium', 'Hard'];
@@ -50,7 +51,9 @@ export function Recipes() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-800 text-ink">📖 Recipes</h1>
+      <h1 className="font-display flex items-center gap-2 text-2xl font-800 text-ink">
+        <IconBookOpen size={24} strokeWidth={1.7} className="text-mango-dark" /> Recipes
+      </h1>
       <p className="mt-1 text-sm text-ink-soft">Browse all {recipes.length} Filipino ulam.</p>
 
       <input
@@ -125,9 +128,9 @@ export function Recipes() {
           <div className="flex items-end">
             <button
               onClick={resetFilters}
-              className="w-full rounded-xl border-2 border-tomato/30 px-3 py-2 text-sm font-semibold text-tomato-dark transition-colors hover:bg-tomato/5"
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-tomato/30 px-3 py-2 text-sm font-semibold text-tomato-dark transition-colors hover:bg-tomato/5"
             >
-              ✕ Clear filters
+              <IconX size={14} strokeWidth={2.2} /> Clear filters
             </button>
           </div>
         )}
@@ -139,7 +142,7 @@ export function Recipes() {
 
       {filtered.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-cream-dark py-12 text-center text-ink-soft">
-          <div className="text-4xl">🍽️</div>
+          <IconSearchOff size={36} strokeWidth={1.6} className="mx-auto text-ink-soft/60" />
           <p className="mt-2 text-sm">No ulam matched your filters. Try adjusting them.</p>
         </div>
       ) : (
