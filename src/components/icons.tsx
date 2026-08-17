@@ -116,6 +116,69 @@ export const IconDice = makeIcon(
   'IconDice',
 );
 
+const DICE_PIPS: Record<1 | 2 | 3 | 4 | 5 | 6, [number, number][]> = {
+  1: [[12, 12]],
+  2: [
+    [7.8, 7.8],
+    [16.2, 16.2],
+  ],
+  3: [
+    [7.8, 7.8],
+    [12, 12],
+    [16.2, 16.2],
+  ],
+  4: [
+    [7.8, 7.8],
+    [16.2, 7.8],
+    [7.8, 16.2],
+    [16.2, 16.2],
+  ],
+  5: [
+    [7.8, 7.8],
+    [16.2, 7.8],
+    [12, 12],
+    [7.8, 16.2],
+    [16.2, 16.2],
+  ],
+  6: [
+    [7.8, 7.2],
+    [16.2, 7.2],
+    [7.8, 12],
+    [16.2, 12],
+    [7.8, 16.8],
+    [16.2, 16.8],
+  ],
+};
+
+export function IconDiceFace({
+  value,
+  size = 24,
+  strokeWidth = 1.8,
+  className = '',
+  ...props
+}: IconProps & { value: 1 | 2 | 3 | 4 | 5 | 6 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+      {DICE_PIPS[value].map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r="1.3" fill="currentColor" stroke="none" />
+      ))}
+    </svg>
+  );
+}
+
 export const IconSearch = makeIcon(
   <>
     <circle cx="10.5" cy="10.5" r="7" />

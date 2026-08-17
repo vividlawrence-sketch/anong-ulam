@@ -1,21 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFavorites } from '../hooks/useFavorites';
 import { recipes } from '../data/recipes';
 import { RecipeCard } from '../components/RecipeCard';
 import { RecipeResultCard } from '../components/RecipeResultCard';
+import { DiceRoller } from '../components/DiceRoller';
 import type { Recipe } from '../types/recipe';
 import { IconDice, IconHeart, IconHeartCrack } from '../components/icons';
+
+const ROLL_DURATION_MS = 3000;
 
 export function Favorites() {
   const { favorites } = useFavorites();
   const favoriteRecipes = recipes.filter((r) => favorites.includes(r.id));
   const [randomPick, setRandomPick] = useState<Recipe | null>(null);
+  const [rolling, setRolling] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(timeoutRef.current), []);
 
   const randomizeFromFavorites = () => {
-    if (favoriteRecipes.length === 0) return;
-    const pool = randomPick ? favoriteRecipes.filter((r) => r.id !== randomPick.id) : favoriteRecipes;
-    const list = pool.length > 0 ? pool : favoriteRecipes;
-    setRandomPick(list[Math.floor(Math.random() * list.length)]);
+    if (favoriteRecipes.length === 0 || rolling) return;
+    setRolling(true);
+    timeoutRef.current = setTimeout(() => {
+      const pool = randomPick ? favoriteRecipes.filter((r) => r.id !== randomPick.id) : favoriteRecipes;
+      const list = pool.length > 0 ? pool : favoriteRecipes;
+      setRandomPick(list[Math.floor(Math.random() * list.length)]);
+      setRolling(false);
+    }, ROLL_DURATION_MS);
   };
 
   return (
@@ -34,12 +45,15 @@ export function Favorites() {
         <>
           <button
             onClick={randomizeFromFavorites}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-tomato to-tomato-dark px-6 py-4 font-display text-lg font-800 text-white shadow-md shadow-tomato/30 transition-transform active:scale-95"
+            disabled={rolling}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-tomato to-tomato-dark px-6 py-4 font-display text-lg font-800 text-white shadow-md shadow-tomato/30 transition-transform active:scale-95 disabled:opacity-70"
           >
-            <IconDice size={20} strokeWidth={2} /> Randomize from Favorites
+            <IconDice size={20} strokeWidth={2} /> {rolling ? 'Naglalaro pa...' : 'Randomize from Favorites'}
           </button>
 
-          {randomPick && (
+          {rolling && <DiceRoller />}
+
+          {!rolling && randomPick && (
             <div className="mt-5">
               <RecipeResultCard recipe={randomPick} onTryAnother={randomizeFromFavorites} />
             </div>

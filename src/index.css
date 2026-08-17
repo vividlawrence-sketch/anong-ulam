@@ -65,3 +65,42 @@
 .animate-wiggle {
   animation: wiggle 0.5s ease-in-out;
 }
+
+@keyframes dice-tumble {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-24deg) scale(1.08);
+  }
+  40% {
+    transform: rotate(18deg) scale(0.94);
+  }
+  60% {
+    transform: rotate(-14deg) scale(1.06);
+  }
+  80% {
+    transform: rotate(10deg) scale(0.97);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-dice-tumble {
+  animation: dice-tumble 0.55s ease-in-out infinite;
+}
+
+@keyframes dice-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-dice-bounce {
+  animation: dice-bounce 0.55s ease-in-out infinite;
+}
